@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="KX Fitness">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#090b10">
+<title>KX Fitness — Progress Tracker</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap');
+:root{--bg:#090b10;--panel:#11151d;--panel2:#171d27;--line:#252d39;--muted:#8c96a6;--text:#f4f6fa;--lime:#c7ff4a;--lime2:#a8e52c;--red:#ff5c5c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#25311b 0,transparent 35%),var(--bg);color:var(--text);font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:1120px;margin:auto;padding:28px 24px 60px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:42px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:2px}.mark{width:38px;height:38px;background:var(--lime);color:#10140a;display:grid;place-items:center;font-family:'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;font-size:25px;font-weight:900;clip-path:polygon(0 0,100% 0,100% 72%,72% 100%,0 100%)}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:3px;margin-top:2px}.live{font-size:11px;letter-spacing:1.5px;color:var(--lime);border:1px solid #536b2a;border-radius:30px;padding:9px 13px}
+.hero{display:grid;grid-template-columns:1.35fr .65fr;gap:18px;margin-bottom:18px}.hero-main,.rank-card,.stat,.day{background:linear-gradient(145deg,#171d27,#10141b);border:1px solid var(--line);border-radius:18px}.hero-main{padding:30px 32px;position:relative;overflow:hidden}.eyebrow{color:var(--lime);font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase}.hero h1{font-family:'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif,sans-serif;font-size:clamp(42px,7vw,76px);line-height:.9;margin:15px 0 14px;text-transform:uppercase;letter-spacing:-1px}.hero h1 span{color:var(--lime)}.sub{color:var(--muted);font-size:13px;line-height:1.7;max-width:440px}.hero-watermark{position:absolute;right:22px;bottom:-35px;font:900 190px 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;color:#ffffff08;pointer-events:none}.rank-card{padding:25px;display:flex;flex-direction:column;justify-content:space-between}.rank-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;letter-spacing:1.5px;font-weight:700}.rank-letter{font:900 100px/.9 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;color:var(--lime);margin:18px 0 8px;text-shadow:0 0 35px #c7ff4a25}.rank-name{font-size:13px;font-weight:700}.rank-track{display:flex;gap:5px;margin-top:22px}.rank-track i{height:5px;flex:1;background:#303846;border-radius:10px}.rank-track i.on{background:var(--lime)}.rank-note{font-size:11px;color:var(--muted);margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:34px}.stat{padding:17px 20px}.stat-label{color:var(--muted);font-size:10px;letter-spacing:1.5px;font-weight:700;text-transform:uppercase}.stat-value{font:700 31px 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;margin-top:5px}.stat-value span{font:500 12px 'DM Sans';color:var(--muted)}
+.section-head{display:flex;align-items:end;justify-content:space-between;margin:0 0 15px}.section-head h2{font:800 27px 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;letter-spacing:1px;text-transform:uppercase;margin:0}.section-head p{color:var(--muted);font-size:11px;margin:0}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.day{padding:18px;transition:.2s;position:relative;min-height:145px}.day.active{border-color:var(--lime);background:linear-gradient(145deg,#202a18,#131a16);box-shadow:0 0 0 1px #c7ff4a18}.day.done{border-color:#526c2a}.day-top{display:flex;justify-content:space-between;align-items:center}.day-no{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:1.5px}.status{font-size:9px;letter-spacing:1px;font-weight:800;color:var(--muted);border:1px solid var(--line);padding:5px 8px;border-radius:20px}.day.done .status{color:var(--lime);border-color:#536b2a}.day h3{font:800 29px 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;text-transform:uppercase;margin:13px 0 3px}.day small{color:var(--muted);font-size:11px}.day-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:15px}.day-bottom button,.primary,.secondary{border:0;cursor:pointer;font:800 10px 'DM Sans';letter-spacing:1px;text-transform:uppercase;border-radius:8px;padding:10px 13px}.day-bottom button{background:#252d39;color:#fff}.day.active .day-bottom button{background:var(--lime);color:#10140a}.day.done .day-bottom button{background:#26351b;color:var(--lime)}.tag{font-size:10px;color:var(--muted)}
+.footer{margin-top:22px;padding:19px 20px;border:1px solid var(--line);border-radius:14px;display:flex;justify-content:space-between;align-items:center;gap:16px;background:#0e1219}.footer strong{font-size:12px}.footer p{font-size:10px;color:var(--muted);margin:5px 0 0}.secondary{background:transparent;border:1px solid #3b4553;color:#aeb7c5}.primary{background:var(--lime);color:#10140a}.actions{display:flex;gap:8px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:var(--lime);color:#10140a;padding:12px 18px;border-radius:9px;font-size:12px;font-weight:800;opacity:0;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:720px){.wrap{padding:20px 15px 40px}.hero{grid-template-columns:1fr}.hero-main{padding:25px 22px}.rank-card{min-height:205px}.days{grid-template-columns:repeat(2,1fr)}.stats{gap:8px}.stat{padding:14px 12px}.stat-value{font-size:26px}.section-head{align-items:start;gap:8px;flex-direction:column}.footer{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions button{flex:1}}
+@media(max-width:420px){.days{grid-template-columns:1fr}.live{font-size:9px}.hero h1{font-size:53px}}
+
+.wk{margin-top:34px}.wk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px}
+.ex{background:linear-gradient(145deg,#171d27,#10141b);border:1px solid var(--line);border-radius:18px;padding:20px}
+.ex-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.ex h3{font:800 25px 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;text-transform:uppercase;margin:0;letter-spacing:.5px}
+.ex-type{font-size:9px;letter-spacing:1px;font-weight:800;color:var(--lime);border:1px solid #536b2a;padding:5px 8px;border-radius:20px;white-space:nowrap}
+.ex-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.ex-stat{background:#0e1219;border:1px solid var(--line);border-radius:10px;padding:10px}
+.ex-stat b{display:block;font:700 20px 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;margin-top:3px}.ex-stat.best b{color:var(--lime)}.ex-stat span{font-size:9px;letter-spacing:1.2px;color:var(--muted);font-weight:700}
+.lbl{font-size:9px;letter-spacing:1.4px;color:var(--muted);font-weight:800;margin:12px 0 7px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid #3b4553;background:transparent;color:#cbd3df;font:700 12px 'DM Sans';padding:8px 10px;border-radius:8px;cursor:pointer}.chip.on{background:var(--lime);color:#10140a;border-color:var(--lime)}
+.add-row{display:flex;gap:8px;align-items:center;margin-top:4px}.stepper{display:flex;align-items:center;border:1px solid #3b4553;border-radius:8px;overflow:hidden}
+.stepper button{background:#252d39;color:#fff;border:0;width:36px;height:38px;font-size:18px;cursor:pointer}.stepper input{width:54px;height:38px;background:#0e1219;border:0;color:#fff;text-align:center;font:700 15px 'DM Sans';outline:0;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+.add-row .primary{height:38px;flex:1}
+.sets{margin-top:12px;display:flex;flex-direction:column;gap:5px}.set{display:flex;justify-content:space-between;align-items:center;background:#0e1219;border-radius:8px;padding:8px 12px;font-size:12px}
+.set em{font-style:normal;color:var(--muted);font-size:10px;letter-spacing:1px;margin-right:8px}.set button{background:none;border:0;color:var(--red);cursor:pointer;font-size:15px}
+.hist{margin-top:14px;display:flex;align-items:flex-end;gap:6px;height:70px}.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:3px}
+.bar i{width:100%;background:#303846;border-radius:4px 4px 0 0;min-height:4px}.bar.best i{background:var(--lime)}.bar small{font-size:9px;color:var(--muted)}
+.empty{color:var(--muted);font-size:11px;margin-top:10px}.soon{color:var(--muted);font-size:13px;padding:24px;border:1px dashed var(--line);border-radius:14px}
+.day[data-open]{cursor:pointer}.day.sel{box-shadow:0 0 0 2px var(--lime)}
+@media(max-width:420px){.wk-grid{grid-template-columns:1fr}}
+
+.stats{grid-template-columns:repeat(4,1fr)}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+.weekbar{margin-top:22px;padding:22px 24px;border:1px solid var(--lime);border-radius:16px;background:linear-gradient(145deg,#202a18,#131a16);display:flex;justify-content:space-between;align-items:center;gap:16px}
+.weekbar h3{font:800 30px 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;text-transform:uppercase;margin:4px 0 0}.weekbar p{color:var(--muted);font-size:12px;margin:4px 0 0}
+.big{padding:15px 22px;font-size:12px}
+.scr-title{font:900 clamp(56px,10vw,96px)/.9 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;text-transform:uppercase;margin:10px 0 6px;color:var(--lime)}
+.scr-sub{color:var(--muted);font-size:13px;margin:0 0 26px}
+.scr-sum{margin-bottom:26px}
+.actionbar{position:sticky;bottom:14px;margin-top:22px;display:flex;justify-content:center}
+.actionbar .primary{box-shadow:0 8px 30px #000a}.prem{box-shadow:0 14px 34px #0004}.prem .go{width:100%;margin-top:14px;padding:15px;font-size:12px}.prem .target{border:1px solid #35412b;background:linear-gradient(120deg,#202a18,#101810);border-radius:14px;padding:14px 16px;margin:12px 0}.prem .target b{font:900 54px/.9 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;color:var(--lime)}.prem .target small{float:right;color:var(--muted);font-size:10px;letter-spacing:1px;text-transform:uppercase;padding-top:15px}.prem .repsbox{display:flex;align-items:center;justify-content:center;gap:16px;background:#0e1219;border:1px solid var(--line);border-radius:13px;padding:12px}.prem .repsbox button{width:42px;height:42px;border:1px solid #3b4553;border-radius:10px;background:#202833;color:#fff;font-size:22px;cursor:pointer}.prem .repsbox input{width:75px;background:transparent;border:0;color:var(--lime);text-align:center;font:900 34px 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;outline:none}.prem .repsbox small{display:block;text-align:center;color:var(--muted);font-size:9px;letter-spacing:1.5px}.prem .wgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.prem .wchip{padding:10px 3px;font-size:13px}.prem .wchip small{display:block;font-size:8px;color:inherit;opacity:.7}.prem .setbar{display:flex;align-items:center;justify-content:space-between}.prem .setno{font-size:10px;letter-spacing:1.5px;color:var(--muted);font-weight:800}.prem .setno b{color:var(--lime);font-size:17px}.prem .dots{display:flex;gap:6px}.prem .dots i{width:23px;height:5px;background:#303846;border-radius:5px}.prem .dots i.ok,.prem .dots i.cur{background:var(--lime)}.prem .links button{background:none;border:0;color:var(--muted);font-size:10px;cursor:pointer;padding:10px 0}.prem .meta{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}.prem .meta b{color:var(--lime)}.done-pill{background:#26351b;color:var(--lime);padding:13px 20px;border-radius:30px;font-size:12px;font-weight:800;letter-spacing:1px}
+.top .secondary{padding:10px 14px}
+@media(max-width:720px){.weekbar{flex-direction:column;align-items:flex-start}.weekbar .primary{width:100%}}
+
+.wk-one{grid-template-columns:1fr!important;max-width:640px;margin:0 auto}
+.ex-done{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0e1219;border:1px solid #526c2a;border-radius:12px;padding:12px 16px;font-size:12px}
+.ex-done b{color:var(--lime);font:800 18px 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;text-transform:uppercase;letter-spacing:.5px;display:block}.ex-done span{color:var(--muted)}
+.ex-done button{background:#252d39;color:#fff;border:0;border-radius:8px;padding:8px 12px;font:800 10px 'DM Sans';letter-spacing:1px;cursor:pointer}
+.step-lbl{font-size:10px;letter-spacing:2px;font-weight:800;color:var(--lime);margin:4px 0}
+.fin{width:100%;margin-top:4px}.primary:disabled{opacity:.35;cursor:not-allowed}.hint{text-align:center;color:var(--muted);font-size:11px;margin:0}
+.all-done{text-align:center;padding:26px;border:1px solid var(--lime);border-radius:16px;background:linear-gradient(145deg,#202a18,#131a16)}.all-done h3{font:800 30px 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;text-transform:uppercase;margin:0 0 4px}.all-done p{color:var(--muted);font-size:12px;margin:0}
+.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}
+.pl{background:#0e1219;border:1px solid var(--line);border-radius:10px;padding:9px 10px}.pl span{display:block;font-size:9px;letter-spacing:1.2px;color:var(--muted);font-weight:800}
+.pl b{display:block;font:700 19px 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;margin-top:2px}.pl small{font-size:10px;color:var(--muted)}
+.pl.cur{border-color:var(--lime);background:#1a2514}.pl.cur b{color:var(--lime)}.pl.ok{border-color:#526c2a}.pl.ok b{color:var(--lime)}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 0}.ph{position:relative;border-radius:10px;overflow:hidden;background:#0e1219;aspect-ratio:3/2}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph span{position:absolute;left:6px;bottom:6px;background:#090b10cc;color:var(--lime);font-size:9px;font-weight:800;letter-spacing:1.2px;padding:4px 7px;border-radius:6px}
+.credit{font-size:9px;color:var(--muted);margin:6px 0 0}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+/* premium set screen */
+.prem{padding:22px;border-radius:24px;border-color:#2f3a2a;background:radial-gradient(ellipse at 100% 0,#26331b 0,transparent 45%),linear-gradient(160deg,#171d27,#0e1218);box-shadow:0 20px 60px #0008;animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.prem .ex-head h3{font-size:30px}.prem .photos{margin-top:16px}.prem .ph{border-radius:14px}
+.setbar{display:flex;justify-content:space-between;align-items:center;margin:22px 0 4px}.setno{font-size:11px;letter-spacing:2.5px;font-weight:800;color:var(--muted)}.setno b{color:var(--lime);font:900 26px 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;letter-spacing:0;margin:0 2px}
+.dots{display:flex;gap:6px}.dots i{width:34px;height:5px;border-radius:10px;background:#303846}.dots i.ok{background:var(--lime)}.dots i.cur{background:linear-gradient(90deg,var(--lime) 50%,#303846 50%)}
+.target{font:600 15px 'DM Sans';color:var(--muted)}.target b{font:900 52px/1 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;color:var(--text);margin-right:4px}.target small{display:none;margin-left:8px;color:#10140a;background:var(--lime);font-size:10px;font-weight:800;letter-spacing:1px;padding:5px 9px;border-radius:20px;text-transform:uppercase;vertical-align:middle}
+.prem .lbl{margin:20px 0 9px}
+.wgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.wchip{border:1px solid #333d4b;background:#0e1219;color:#d5dbe6;border-radius:14px;padding:12px 0 9px;cursor:pointer;font:800 20px 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;transition:.15s}.wchip small{display:block;font:600 9px 'DM Sans';color:var(--muted);letter-spacing:1px;margin-top:1px}
+.wchip.on{background:linear-gradient(160deg,#d6ff6b,#a8e52c);color:#10140a;border-color:var(--lime);box-shadow:0 8px 26px #c7ff4a35;transform:translateY(-2px)}.wchip.on small{color:#2c3a10}
+.repsbox{display:flex;align-items:center;justify-content:space-between;background:#0b0f15;border:1px solid var(--line);border-radius:18px;padding:10px}
+.repsbox button{width:58px;height:58px;border-radius:50%;border:1px solid #3b4553;background:#171d27;color:#fff;font-size:28px;cursor:pointer}.repsbox button:active{background:var(--lime);color:#10140a}
+.repsbox div{text-align:center}.repsbox input{width:110px;background:none;border:0;color:#fff;text-align:center;font:900 64px/1 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;outline:0;-moz-appearance:textfield}
+.repsbox input::-webkit-outer-spin-button,.repsbox input::-webkit-inner-spin-button{-webkit-appearance:none}.repsbox small{display:block;font-size:9px;letter-spacing:2px;color:var(--muted);font-weight:800}
+.go{width:100%;margin-top:20px;padding:19px;font-size:13px;border-radius:14px;background:linear-gradient(160deg,#d6ff6b,#a8e52c);box-shadow:0 12px 34px #c7ff4a30}
+.links{display:flex;justify-content:center;gap:18px;margin-top:12px}.links button,.skip{background:none;border:0;color:var(--muted);font:700 11px 'DM Sans';letter-spacing:1px;cursor:pointer;text-transform:uppercase}
+.skip{display:block;margin:6px auto 0}
+.meta{display:flex;justify-content:center;gap:18px;margin-top:16px;font-size:10px;letter-spacing:1.2px;color:var(--muted);font-weight:700}.meta b{color:var(--lime);font-weight:800}
+@media(max-width:420px){.wgrid{grid-template-columns:repeat(5,1fr);gap:6px}.wchip{font-size:17px}.target b{font-size:44px}}
+
+.altline{margin-top:18px;padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025)}
+.altline span{display:block;color:var(--lime);font-size:10px;font-weight:800;letter-spacing:1.4px;margin-bottom:5px}
+.altline p{margin:0;color:#c3cad4;font-size:12px;line-height:1.55}
+.alt-select{width:100%;padding:10px 12px;border:1px solid #3b4553;border-radius:8px;background:#0e1219;color:#e7edf5;font:600 12px 'DM Sans';outline:none}.alt-select:focus{border-color:var(--lime)}
+.explainline{display:flex;align-items:center;gap:10px;margin-top:12px}
+.explainline a{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid var(--lime);border-radius:8px;color:var(--lime);font-size:10px;font-weight:900;letter-spacing:1px;text-decoration:none}
+.explainline a:hover{background:var(--lime);color:#090b10}
+.explainline small{color:var(--muted);font-size:10px}
+
+.muscle-panel{display:grid;grid-template-columns:minmax(150px,.85fr) 1.15fr;align-items:center;gap:18px;margin:0 0 22px;padding:16px 18px;border:1px solid #35452a;border-radius:16px;background:linear-gradient(140deg,#172018,#10151a)}
+.muscle-art{width:100%;max-width:300px;justify-self:center;display:block;border-radius:12px;mix-blend-mode:screen}
+.muscle-copy .eyebrow{font-size:10px}.muscle-copy h2{font:800 26px 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif;text-transform:uppercase;margin:5px 0 7px}.muscle-copy p{font-size:12px;color:var(--muted);line-height:1.55;margin:0 0 10px}.muscle-tags{display:flex;flex-wrap:wrap;gap:6px}.muscle-tags span{font-size:10px;font-weight:800;color:var(--lime);border:1px solid #536b2a;background:#1b2816;padding:6px 9px;border-radius:20px}
+@media(max-width:520px){.muscle-panel{grid-template-columns:1fr;gap:8px}.muscle-art{max-width:245px;max-height:220px;object-fit:contain}.muscle-copy h2{font-size:23px}}
+
+
+.muscle-map-svg{width:100%;max-width:370px;height:auto;display:block;margin:auto;overflow:visible;border-radius:12px;background:#101318}.muscle-map-svg .muscle-fill{fill:#62e83b;fill-opacity:0;stroke:none;mix-blend-mode:color;transition:fill-opacity .18s ease}.muscle-map-svg .muscle-fill.on{fill-opacity:.92;filter:none}
+.muscle-map-svg .base{fill:#343b43;stroke:#090d12;stroke-width:4;stroke-linejoin:round}
+.muscle-map-svg .zone{fill:#48515b;stroke:#111820;stroke-width:2.5;opacity:.9}
+.muscle-map-svg .zone.hot{fill:#a8ff2b;stroke:#426b12;filter:drop-shadow(0 0 5px #8dff1f)}
+.exercise-picker{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 16px;margin:0 -2px 8px;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#536b2a transparent}
+.exercise-pick{flex:0 0 128px;min-height:72px;scroll-snap-align:center;border:1px solid #343d49;border-radius:13px;background:#10151d;color:#dce2eb;padding:11px;text-align:left;transition:transform .18s ease,border-color .18s ease,background .18s ease;cursor:pointer}
+.exercise-pick strong{display:block;font-size:12px;line-height:1.25}
+.exercise-pick small{display:block;margin-top:7px;color:#8993a1;font-size:9px;font-weight:800;letter-spacing:1px}
+.exercise-pick.active{transform:scale(1.06);border-color:var(--lime);background:#1a2817;box-shadow:0 0 0 1px #a8ff2b33}
+.exercise-pick.done{opacity:.68}
+.exercise-pick:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.step-lbl{margin:8px 0 8px}
+@media(max-width:520px){.exercise-picker{margin-right:-14px;margin-left:-14px;padding-left:18px;padding-right:18px}.exercise-pick{flex-basis:118px;min-height:76px}.exercise-pick.active{transform:scale(1.07)}}
+
+
+/* ---- mobile/native optimizations ---- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none;background:#090b10}
+body{min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-font-smoothing:antialiased}
+button,.chip,.day,select,a{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+input,select{font-size:16px!important}
+button:active,.chip:active,.day[data-open]:active{transform:scale(.97);opacity:.85}
+.stepper button,.prem .repsbox button{min-width:44px;min-height:44px}
+.chip,.day-bottom button,.primary,.secondary,.ex-done button{min-height:44px}
+.wrap{padding-left:max(15px,env(safe-area-inset-left));padding-right:max(15px,env(safe-area-inset-right))}
+.toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+.actionbar{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.actionbar{pointer-events:none}.actionbar button{pointer-events:auto}html{scroll-padding-bottom:90px}
+.wk-grid,.wk-one{grid-template-columns:minmax(0,1fr)!important}.wk-grid>*,.ex,.prem{min-width:0;max-width:100%}.exercise-picker{max-width:calc(100% + 28px)}
+</style>
+</head>
+<body>
+<div class="wrap" id="home">
+<header class="top">
+  <div class="brand"><div class="mark">KX</div><div>KX FITNESS<small>TRAINING • PROGRESS • CONSISTENCY</small></div></div>
+  <div class="live">● YOUR TRAINING LOG</div>
+</header>
+<section class="hero">
+  <div class="hero-main">
+    <div class="eyebrow">Discipline builds results</div>
+    <h1>SHOW UP.<br><span>LEVEL UP.</span></h1>
+    <p class="sub">Six training days make one week. Finish a week, hit Next Week, and every 4 weeks you rank up from A to G.</p>
+    <div class="hero-watermark">KX</div>
+  </div>
+  <div class="rank-card">
+    <div class="rank-head"><span>CURRENT RANK</span><span id="rankNo">01 / 07</span></div>
+    <div><div class="rank-letter" id="rankLetter">A</div><div class="rank-name" id="rankName">ROOKIE • THE BEGINNING</div></div>
+    <div><div class="rank-track" id="rankTrack"></div><div class="rank-note" id="rankNote">Complete workouts to reach Rank B.</div></div>
+  </div>
+</section>
+<section class="stats">
+  <div class="stat"><div class="stat-label">Workouts this week</div><div class="stat-value" id="total">0 <span>/ 6</span></div></div>
+  <div class="stat"><div class="stat-label">Current streak</div><div class="stat-value" id="streak">0 <span>sessions</span></div></div>
+  <div class="stat"><div class="stat-label">Week</div><div class="stat-value" id="week">1</div></div>
+  <div class="stat"><div class="stat-label">Rank progress</div><div class="stat-value" id="progress">0 <span>/ 4 weeks</span></div></div>
+</section>
+<div class="section-head"><div><div class="eyebrow">Your training split</div><h2>THE SIX-DAY PROGRAM</h2></div><p>Complete each day in order</p></div>
+<section class="muscle-panel home-muscle" id="homeMuscle"></section>
+<section class="days" id="days"></section>
+<div id="weekBar"></div>
+<div class="footer">
+  <div><strong>YOUR PROGRESS IS SAVED ON THIS DEVICE</strong><p>Finish all six sessions to complete your training cycle and continue building consistency.</p></div>
+  <div class="actions"><button class="secondary" id="reset">Reset progress</button></div>
+</div>
+</div>
+<div class="wrap" id="screen" hidden></div>
+<div class="toast" id="toast">Workout completed. Keep going.</div>
+<script>
+const plan=[
+ {name:'Upper Body',sub:'Upper strength • Day 01'},
+ {name:'Lower Body',sub:'Lower strength • Day 02'},
+ {name:'Chest',sub:'Chest focus • Day 03'},
+ {name:'Push',sub:'Chest, shoulders & triceps • Day 04'},
+ {name:'Pull',sub:'Back & biceps • Day 05'},
+ {name:'Lower Body',sub:'Legs & glutes • Day 06'}
+]
+const MUSCLE_FOCUS=[
+ {title:'Upper body strength',desc:'A balanced upper-body session covering pressing, pulling and arm work.',tags:['Chest','Back','Shoulders','Biceps','Triceps']},
+ {title:'Lower body strength',desc:'Build lower-body strength with squat, hinge and calf movements.',tags:['Quads','Hamstrings','Glutes','Calves']},
+ {title:'Chest focus',desc:'A chest-dominant session built around presses and fly movements.',tags:['Upper chest','Mid chest','Pectorals']},
+ {title:'Push muscles',desc:'Pressing movements target the chest, shoulders and triceps.',tags:['Chest','Front delts','Side delts','Triceps']},
+ {title:'Pull muscles',desc:'Pulling movements focus on back development and elbow flexors.',tags:['Lats','Upper back','Rear delts','Biceps']},
+ {title:'Legs & glutes',desc:'A lower-body session for quads, hamstrings, glutes and calves.',tags:['Quads','Hamstrings','Glutes','Calves']}
+];
+const MUSCLE_PARTS=[
+ ['upper_chest','mid_chest','lower_chest','front_delts','side_delts','rear_delts','lats','upper_back','mid_back','biceps','triceps','forearms','abs'],
+ ['quads','hamstrings','glutes','calves'],
+ ['upper_chest','mid_chest','lower_chest'],
+ ['mid_chest','front_delts','side_delts','triceps'],
+ ['lats','upper_back','mid_back','rear_delts','biceps','forearms'],
+ ['quads','hamstrings','glutes','calves']
+];
+
+const KX_BODY_ART='assets/body-map.webp';
+const MUSCLE_LABELS={
+ upper_chest:'Upper chest',mid_chest:'Mid chest',lower_chest:'Lower chest',
+ front_delts:'Front delts',side_delts:'Side delts',rear_delts:'Rear delts',
+ lats:'Lats',upper_back:'Upper back',mid_back:'Mid back',lower_back:'Lower back',
+ biceps:'Biceps',triceps:'Triceps',forearms:'Forearms',abs:'Abs',
+ quads:'Quadriceps',hamstrings:'Hamstrings',glutes:'Glutes',calves:'Calves'
+};
+const EXERCISE_HITS={
+ ub_idp:['upper_chest','front_delts','triceps'],ub_csr:['mid_back','lats','rear_delts','biceps'],
+ ub_lp:['lats','upper_back','biceps'],ub_mcp:['mid_chest','triceps','front_delts'],
+ ub_dl:['side_delts'],ub_ez:['biceps','forearms'],ub_trp:['triceps'],
+ lb_bs:['quads','glutes','hamstrings'],lb_rdl:['hamstrings','glutes','lower_back'],
+ lb_lp:['quads','glutes'],lb_sc:['hamstrings'],lb_le:['quads'],lb_calf:['calves'],
+ mip:['upper_chest','front_delts','triceps'],bfm:['mid_chest'],dpr:['mid_chest','triceps','front_delts'],
+ dfy:['mid_chest'],pu_bb:['mid_chest','triceps','front_delts'],pu_idp:['upper_chest','front_delts','triceps'],
+ pu_ccf:['mid_chest'],pu_ssp:['front_delts','side_delts','triceps'],pu_clr:['side_delts'],
+ pu_rtp:['triceps'],pu_ote:['triceps'],pl_lp:['lats','upper_back','biceps'],
+ pl_scr:['mid_back','lats','rear_delts','biceps'],pl_owr:['lats','mid_back','biceps'],
+ pl_sap:['lats'],pl_rpd:['rear_delts','upper_back'],pl_idc:['biceps'],pl_hc:['biceps','forearms'],
+ ll_hs:['quads','glutes'],ll_bss:['quads','glutes','hamstrings'],ll_ht:['glutes','hamstrings'],
+ ll_lc:['hamstrings'],ll_le:['quads'],ll_sc:['calves']
+};
+const MUSCLE_PATHS={"front":{"upper_chest":"M439 214L519 214L520 217L523 217L524 214L597 214L597 211L592 202L594 198L585 188L586 187L585 181L577 180L550 181L549 182L548 181L538 181L530 185L524 190L519 190L508 182L490 180L478 181L470 186L464 188L460 187L441 208Z","mid_chest":"M425 239L426 245L432 251L437 251L438 247L518 247L519 250L525 250L526 247L607 247L608 248L607 251L610 251L616 245L616 241L611 239L598 214L524 214L523 211L520 211L519 214L445 214L444 212L440 211L439 212L440 217L435 227L428 233Z","lower_chest":"M429 245L429 249L434 253L434 255L443 264L450 268L462 268L468 273L479 273L483 271L491 271L500 268L509 263L513 263L519 258L524 258L534 266L543 267L546 270L552 272L567 272L568 271L578 272L584 270L588 266L594 266L598 264L613 250L613 245L610 245L608 247L526 247L524 244L519 244L518 247L436 247L432 244Z","front_delts":"M582 181L580 190L588 197L611 242L611 246L615 245L619 241L623 241L627 245L631 246L632 243L630 241L630 197L631 196L634 197L634 195L630 190L630 184L631 183L634 184L634 180L617 176L601 178L597 180ZM457 181L440 178L437 179L433 177L425 176L416 177L406 181L406 185L409 184L410 185L410 194L407 198L407 200L410 201L410 246L408 248L409 251L413 250L426 237L438 217L457 196L458 191L461 188L461 185Z","side_delts":"M411 179L401 183L388 194L378 211L375 221L374 238L376 250L388 274L392 273L395 266L414 249L414 244L411 245L410 244L410 198L414 194L414 192L411 193L410 192L410 184L413 183L413 180ZM629 178L626 180L626 182L630 183L630 188L626 189L626 191L630 195L630 239L629 240L626 239L626 244L632 248L645 261L651 271L656 272L664 258L667 249L668 224L666 215L656 196L647 187Z","biceps":"M424 246L415 245L401 253L392 262L390 268L387 271L387 275L375 308L374 329L377 340L385 346L391 346L407 341L418 329L426 314L431 296L431 281L433 272L433 264L430 258L429 250ZM620 242L614 248L614 258L611 262L612 286L619 315L626 329L636 340L650 348L659 348L665 344L665 341L670 334L670 310L668 308L666 297L660 283L657 270L648 257L641 251L631 247L625 242Z","triceps":"M663 253L659 256L655 264L655 267L653 268L653 274L661 293L665 307L665 312L669 313L672 305L676 312L679 312L682 310L681 309L680 282L677 273L668 255ZM379 250L375 251L369 260L362 281L362 300L363 301L362 313L365 315L367 315L372 306L375 312L379 311L382 297L391 275L391 270L389 269L387 260L382 252Z","forearms":"M671 300L669 306L666 307L666 319L667 320L666 352L663 355L658 355L652 352L645 346L639 348L640 374L642 384L647 397L656 411L673 431L683 448L688 461L689 470L683 478L680 485L681 503L678 515L679 518L683 522L686 522L694 529L702 531L705 530L714 519L718 519L721 517L724 512L722 489L712 435L710 375L708 366L705 363L704 352L698 339L685 323L680 308L678 308L675 302ZM374 300L371 300L368 307L364 309L361 320L348 338L342 351L341 360L338 363L336 373L335 431L331 464L327 481L325 512L330 518L333 519L345 530L355 529L360 523L366 521L370 517L371 511L367 500L368 484L366 478L358 468L358 465L362 452L370 436L396 401L402 388L405 373L405 359L406 358L406 344L401 342L395 346L395 350L391 354L383 355L378 348L379 310Z","abs":"M598 269L587 270L583 272L582 275L578 279L574 280L571 279L562 271L548 268L541 265L530 264L524 269L519 269L513 264L507 264L498 268L483 271L477 274L472 282L472 288L476 298L480 302L480 307L478 309L479 319L482 328L485 331L485 334L483 336L483 343L485 354L488 360L486 367L486 374L488 380L488 392L490 394L490 398L494 411L497 417L502 422L513 425L540 424L545 422L550 416L558 390L558 380L560 371L568 359L581 346L582 342L588 335L594 324L597 313L597 300L600 291L594 287L594 284L601 277L601 271Z","quads":"M584 431L574 438L556 458L550 470L549 478L543 484L543 489L537 502L536 510L537 532L544 577L546 579L544 589L544 613L549 632L552 637L562 645L567 647L575 645L583 638L586 631L589 628L593 628L603 641L606 647L611 649L614 647L617 639L619 628L618 619L623 615L635 587L638 572L638 559L639 558L638 537L636 527L634 524L634 515L631 505L616 468L612 462L598 449L589 437L588 432ZM454 426L447 429L436 457L436 463L430 472L423 492L420 497L414 517L414 525L411 531L409 546L409 566L413 589L420 607L432 615L433 638L436 644L436 647L439 650L444 648L457 629L462 629L465 632L466 637L471 643L481 647L487 647L491 645L495 641L495 637L502 631L506 617L506 590L504 579L506 577L510 548L512 542L512 502L509 492L500 483L498 469L487 451L474 438L471 437L466 432Z","calves":"M426 679L423 681L417 691L401 723L397 739L397 762L400 774L404 778L405 814L413 871L413 882L417 883L421 881L435 881L442 884L447 882L448 870L456 840L473 797L472 787L483 773L487 764L488 740L481 714L478 696L473 694L470 696L468 700L468 704L459 715L458 720L455 723L453 728L451 738L448 741L444 741L441 738L431 681ZM622 678L619 680L619 691L611 737L608 740L604 740L601 737L595 720L583 699L580 697L575 697L572 699L564 731L562 753L565 767L571 778L579 787L579 796L584 810L591 824L600 851L600 855L605 872L606 882L614 883L618 881L632 881L639 883L640 882L641 857L646 825L649 776L652 773L655 761L655 741L652 727L639 699L627 680Z"},"back":{"rear_delts":"M965 183L961 183L945 178L944 174L941 173L935 177L918 179L900 187L900 191L903 192L903 246L900 248L900 252L912 248L917 250L924 241L925 234L942 214L956 206L964 205L969 202L968 193L964 190L964 188L967 187ZM1073 185L1073 188L1076 189L1074 201L1078 203L1078 206L1081 208L1083 208L1084 206L1098 214L1119 239L1119 245L1124 247L1127 250L1127 255L1132 256L1134 250L1137 247L1140 247L1140 239L1137 237L1137 185L1140 184L1140 180L1132 177L1112 176L1105 171L1102 172L1098 177Z","side_delts":"M907 184L896 190L888 198L880 211L875 229L875 254L876 255L875 262L877 263L884 262L885 265L888 265L889 262L897 254L907 250L907 245L904 244L904 190L907 188ZM1133 178L1133 182L1136 184L1136 233L1133 234L1133 249L1140 247L1153 253L1162 262L1165 262L1166 260L1170 260L1170 254L1167 251L1166 242L1166 223L1169 220L1168 208L1160 195L1149 185L1140 180Z","triceps":"M915 244L906 245L887 254L874 264L866 276L861 292L861 320L857 332L857 338L860 341L859 346L862 348L863 352L868 351L868 346L874 325L881 314L884 316L887 324L885 353L889 354L900 340L913 327L913 325L921 314L922 309L929 300L929 288L927 286L927 277L925 275L926 264L923 255L920 251L920 248ZM911 250L895 259L893 258L897 254L908 249ZM1135 242L1130 247L1126 259L1123 279L1120 284L1121 296L1124 301L1124 304L1135 321L1160 350L1163 355L1163 360L1165 365L1172 373L1180 387L1184 389L1185 388L1185 375L1188 362L1188 348L1189 344L1192 342L1193 329L1188 316L1189 293L1187 283L1182 270L1171 257L1150 246ZM1133 252L1137 247L1140 247L1150 251L1158 259L1149 261Z","forearms":"M1188 339L1187 343L1184 345L1185 356L1183 360L1182 380L1181 381L1177 372L1175 372L1154 355L1149 357L1149 377L1153 396L1161 412L1169 424L1190 448L1198 455L1202 467L1200 478L1201 481L1200 494L1206 507L1199 512L1196 517L1195 522L1202 531L1213 532L1231 514L1231 502L1225 470L1225 454L1220 444L1217 428L1216 392L1214 383L1206 367L1200 359L1194 343L1191 339ZM883 308L878 309L877 313L873 318L867 334L866 344L865 345L863 343L862 336L860 334L856 335L850 341L840 358L834 376L833 382L834 393L832 399L832 423L830 429L828 446L823 457L823 475L819 498L818 518L823 525L836 537L843 537L849 535L855 531L857 527L857 519L853 512L853 508L847 503L849 495L849 488L847 484L848 463L851 457L874 434L888 416L894 405L899 389L901 375L901 359L898 357L895 358L892 357L889 354L888 335L890 317L887 316Z","upper_back":"M1056 144L1052 144L1047 147L1022 146L1021 145L1000 146L998 144L986 144L955 162L937 176L937 179L940 181L958 185L963 188L962 192L964 194L964 197L958 200L958 204L963 206L980 239L988 268L993 277L992 279L990 279L990 281L996 287L1007 322L1010 328L1009 337L1010 339L1014 340L1019 356L1021 356L1023 351L1026 352L1027 337L1029 332L1032 331L1034 327L1034 323L1037 320L1039 307L1047 290L1047 288L1044 287L1053 259L1060 249L1060 247L1057 246L1074 212L1075 211L1078 212L1082 204L1082 200L1078 201L1075 199L1077 190L1085 185L1093 183L1094 179L1100 178L1100 175L1060 150L1056 146Z","lower_back":"M996 344L991 372L990 373L987 372L987 377L989 382L985 403L980 408L980 414L983 416L1021 422L1025 418L1028 417L1033 419L1039 419L1059 415L1060 411L1056 408L1054 394L1056 393L1055 387L1052 386L1049 372L1049 357L1046 343L1044 341L1041 341L1040 344L1028 344L1027 341L1025 341L1020 353L1017 344L1011 344L1010 341L1004 341L1003 344Z","lats":"M1108 280L1077 280L1076 283L1063 283L1062 280L1054 280L1044 289L1036 303L1030 326L1030 331L1033 332L1031 345L1041 345L1043 347L1046 361L1046 380L1049 379L1050 380L1052 390L1050 392L1050 395L1053 396L1054 405L1061 408L1064 411L1073 412L1076 410L1074 401L1081 362L1084 355L1090 350L1098 330L1097 323L1111 299ZM929 281L927 286L926 300L930 307L932 304L935 306L939 315L956 339L959 353L958 378L959 381L963 384L965 395L965 403L963 405L964 410L967 412L983 410L983 408L986 405L989 385L990 384L993 385L993 380L991 375L997 346L1003 345L1004 348L1008 348L1011 342L1011 333L1008 334L1007 333L1005 312L1002 300L986 283L979 283L978 280L936 280L935 283L933 283L932 281Z","mid_back":"M1003 309L1007 336L1004 343L1006 347L1009 347L1010 345L1016 345L1016 341L1013 334L1015 328L1013 323L1009 322L1005 309ZM1082 200L1079 200L1077 202L1057 241L1054 252L1048 259L1048 261L1051 262L1038 299L1038 303L1035 306L1033 317L1028 329L1025 328L1024 331L1024 348L1027 348L1028 345L1032 345L1034 329L1035 328L1038 329L1039 305L1047 293L1056 284L1107 284L1108 286L1110 286L1114 281L1114 274L1111 271L1110 265L1110 252L1113 249L1113 246L1110 243L1109 224L1100 213L1087 206L1086 202ZM960 199L945 207L937 213L928 223L928 226L930 227L930 240L927 243L927 246L930 249L930 263L926 266L926 286L932 289L936 287L937 284L984 284L999 300L1001 300L998 288L1000 287L1000 284L996 271L990 261L985 245L986 240L975 218L971 213L967 211L966 209L968 208L968 205L966 201L963 199Z","glutes":"M953 450L949 466L949 494L951 507L954 512L954 520L957 530L960 532L963 532L980 524L993 524L1000 522L1005 516L1011 513L1023 500L1028 500L1033 507L1042 515L1057 521L1063 521L1067 524L1075 524L1083 522L1086 519L1093 517L1099 508L1102 491L1102 469L1100 458L1097 449L1091 438L1083 430L1075 426L1062 425L1053 427L1037 436L1028 446L1023 446L1010 433L1003 429L991 425L980 425L975 426L965 432L961 436Z","hamstrings":"M945 437L942 439L927 493L924 499L925 519L920 531L916 549L915 571L914 572L915 580L913 584L917 614L923 620L929 648L931 650L935 666L943 669L942 681L948 703L950 723L955 725L957 724L963 703L969 690L969 687L971 685L973 673L976 670L979 669L982 670L985 668L987 662L1003 634L1009 612L1009 595L1013 591L1018 570L1019 557L1017 540L1015 536L1015 529L1012 523L1007 521L1001 521L990 526L984 523L974 523L969 525L965 529L961 529L958 526L958 516L956 505L954 501L952 486L952 476L955 461L955 454L951 439L948 437ZM1105 436L1100 438L1096 452L1096 462L1098 467L1098 490L1095 503L1093 524L1090 527L1086 527L1077 522L1069 522L1062 528L1057 528L1051 522L1046 523L1042 526L1038 532L1034 551L1035 573L1037 580L1041 585L1041 588L1045 592L1045 611L1048 622L1051 626L1059 647L1068 664L1072 667L1076 667L1080 671L1081 682L1084 686L1085 692L1092 705L1099 725L1101 726L1105 725L1105 710L1110 688L1110 679L1112 669L1116 677L1115 678L1116 682L1124 690L1129 688L1126 663L1126 652L1131 630L1131 613L1134 610L1137 597L1136 594L1136 581L1137 580L1136 555L1131 530L1125 514L1125 494L1112 449L1107 437Z","calves":"M1109 658L1107 659L1107 684L1102 707L1102 717L1101 718L1086 681L1082 680L1080 682L1080 690L1076 705L1074 707L1072 722L1067 742L1064 763L1064 774L1067 786L1071 794L1083 808L1083 819L1099 862L1104 864L1108 862L1113 863L1117 861L1124 861L1129 864L1134 862L1138 862L1142 864L1144 863L1145 860L1145 854L1148 841L1151 810L1150 787L1152 784L1155 772L1155 749L1150 729L1139 706L1127 686L1121 680L1116 669L1114 660ZM946 657L940 660L936 670L935 677L923 695L921 701L909 722L901 747L900 771L903 786L907 794L906 797L907 824L913 860L915 863L922 861L928 864L935 861L943 861L947 863L952 862L956 864L960 863L972 829L975 816L975 809L982 802L987 793L990 784L989 755L983 734L979 710L976 705L972 691L972 683L970 682L966 683L962 698L954 717L946 680L946 668L948 663L948 658Z"}};
+const LOWER_MUSCLES=['quads','hamstrings','glutes','calves','lower_back'];
+/* Most specific rules come first so "leg curl" is never read as "curl", "calf raise" never as "leg press", etc. */
+const HIT_RULES=[
+  [/calf raise/,['calves']],
+  [/leg curl|hamstring curl/,['hamstrings']],
+  [/leg extension/,['quads']],
+  [/hip thrust|glute bridge/,['glutes','hamstrings']],
+  [/romanian deadlift|pull-through/,['hamstrings','glutes','lower_back']],
+  [/squat|leg press|lunge/,['quads','glutes']],
+  [/rear[- ]delt|reverse fly|reverse pec/,['rear_delts','upper_back']],
+  [/hammer curl/,['biceps','forearms']],
+  [/curl/,['biceps']],
+  [/pushdown|triceps extension|overhead extension/,['triceps']],
+  [/lateral raise/,['side_delts']],
+  [/shoulder press|overhead press/,['front_delts','side_delts','triceps']],
+  [/incline/,['upper_chest','front_delts','triceps']],
+  [/bench|flat|machine chest press|double press/,['mid_chest','triceps','front_delts']],
+  [/fly|butterfly|pec[- ]deck/,['mid_chest']],
+  [/straight-arm|pullover/,['lats']],
+  [/pulldown|pull-up/,['lats','upper_back','biceps']],
+  [/\brows?\b/,['mid_back','lats','rear_delts','biceps']]
+];
+function exerciseHits(ex){
+  if(!ex)return null;
+  const base=EXERCISE_HITS[ex.id];
+  if(!base)return null;
+  // Alternatives keep their own emphasis, but never jump between upper and lower body.
+  const n=exerciseName(ex).toLowerCase();
+  const baseLower=base.every(h=>LOWER_MUSCLES.includes(h));
+  for(const [re,hits] of HIT_RULES){
+    if(re.test(n)&&hits.every(h=>LOWER_MUSCLES.includes(h))===baseLower)return hits;
+  }
+  return base;
+}
+function muscleMapSvg(day,ex){
+  const hits=exerciseHits(ex);
+  const hot=hits||MUSCLE_PARTS[day]||[];
+  const selected=!!hits;
+  // Shapes are traced from the body artwork itself and clipped to the body, so nothing can spill outside it.
+  const layer=view=>hot.filter(id=>MUSCLE_PATHS[view][id]).map(id=>`<path class="muscle-fill on" fill-rule="evenodd" d="${MUSCLE_PATHS[view][id]}"/>`).join('');
+  return `<svg class="muscle-map-svg" viewBox="0 0 1536 1024" role="img" aria-label="${selected?'Exercise target muscles: '+hot.map(x=>MUSCLE_LABELS[x]).join(', '):'Workout muscle map'}">
+  <image href="${KX_BODY_ART}" x="0" y="0" width="1536" height="1024" preserveAspectRatio="xMidYMid meet"/>
+  <g class="muscle-zones">${layer('front')}${layer('back')}</g></svg>`;
+}
+const rankNames=['ROOKIE • THE BEGINNING','BUILDER • GETTING STARTED','GRINDER • FINDING RHYTHM','ATHLETE • BUILDING MOMENTUM','BEAST • CONSISTENCY MODE','ELITE • STRONGER EVERY DAY','LEGEND • ALL THE WAY'];
+let state=JSON.parse(localStorage.getItem('cultFitnessState')||'{"done":[],"streak":0}');state.weeks=state.weeks||0;
+let sel=null;
+function save(){localStorage.setItem('cultFitnessState',JSON.stringify(state));render()}
+function nextDay(){return plan.findIndex((_,i)=>!state.done.includes(i))}
+function render(){
+ const count=state.done.length,weeks=state.weeks||0,rank=Math.min(6,Math.floor(weeks/4)),L=n=>String.fromCharCode(65+n);
+ document.getElementById('rankLetter').textContent=L(rank);
+ document.getElementById('rankNo').textContent=`0${rank+1} / 07`;
+ document.getElementById('rankName').textContent=rankNames[rank];
+ const left=4-weeks%4;
+ document.getElementById('rankNote').textContent=rank===6?'Rank G reached. You are a Legend.':`Finish ${left} more week${left===1?'':'s'} to reach Rank ${L(rank+1)}.`;
+ document.getElementById('rankTrack').innerHTML=Array.from({length:7},(_,i)=>`<i class="${i<=rank?'on':''}"></i>`).join('');
+ document.getElementById('total').innerHTML=`${count} <span>/ 6</span>`;
+ document.getElementById('streak').innerHTML=`${state.streak||0} <span>sessions</span>`;
+ document.getElementById('week').textContent=weeks+1;
+ document.getElementById('progress').innerHTML=rank===6?'MAX':`${weeks%4} <span>/ 4 weeks</span>`;
+ const next=nextDay();
+ const homeFocus=MUSCLE_FOCUS[next>=0?next:0],weekDone=next<0;
+ document.getElementById('homeMuscle').innerHTML=`${muscleMapSvg(weekDone?0:next)}<div class="muscle-copy"><div class="eyebrow">${weekDone?'WEEK COMPLETE':'NEXT WORKOUT • DAY 0'+(next+1)}</div><h2>${weekDone?'All 6 days done':homeFocus.title}</h2><p>${weekDone?'Great week. Tap Next Week below to start a fresh one.':homeFocus.desc}</p><div class="muscle-tags">${(weekDone?[]:homeFocus.tags).map(tag=>`<span>${tag}</span>`).join('')}</div></div>`;
+ document.getElementById('days').innerHTML=plan.map((d,i)=>{
+ const done=state.done.includes(i),active=i===next;
+ return `<article class="day ${done?'done':''} ${active?'active':''}" ${(done||active)?`data-open="${i}"`:''}>
+ <div class="day-top"><span class="day-no">DAY 0${i+1}</span><span class="status">${done?'✓ COMPLETED':active?'UP NEXT':'LOCKED'}</span></div>
+ <h3>${d.name}</h3><small>${d.sub}</small>
+ <div class="day-bottom"><span class="tag">${done?'REPLAY OR VIEW SESSION':active?'TAP TO START WORKOUT':'COMPLETE PREVIOUS DAY'}</span>
+ <button data-day="${i}" ${(!active&&!done)?'disabled':''}>${done?'REPLAY WORKOUT':active?'OPEN WORKOUT':'LOCKED'}</button></div>
+ </article>`}).join('');
+ document.getElementById('weekBar').innerHTML=count===6?`<div class="weekbar"><div><div class="eyebrow">Week ${weeks+1} complete</div><h3>${(weeks+1)%4===0&&rank<6?`Next week unlocks Rank ${L(rank+1)}`:'All six days done. Great week.'}</h3><p>Start Week ${weeks+2} with a fresh set of six days.</p></div><button class="primary big" id="nextWeek">Next week →</button></div>`:'';
+ const nw=document.getElementById('nextWeek');if(nw)nw.addEventListener('click',nextWeek);
+ document.querySelectorAll('[data-day]').forEach(btn=>btn.addEventListener('click',e=>{
+  e.stopPropagation();
+  const i=Number(btn.dataset.day); if(state.done.includes(i)){sel=i;show();}else{sel=i;show();}
+ }));
+ document.querySelectorAll('[data-open]').forEach(a=>a.addEventListener('click',()=>{sel=Number(a.dataset.open);show()}));
+ if(sel!==null)renderScreen();
+}
+function completeDay(i){
+ if(state.done.includes(i))return true;
+ if(i!==nextDay())return false;
+ state.done.push(i);state.streak=(state.streak||0)+1;save();
+ showToast(i===5?'Week complete! Hit Next Week to continue.':'Workout logged. Keep going.');
+ return true;
+}
+function nextWeek(){
+ const old=Math.min(6,Math.floor((state.weeks||0)/4));
+ state.done=[];state.weeks=(state.weeks||0)+1;
+ const nw=Math.min(6,Math.floor(state.weeks/4));
+ save();window.scrollTo(0,0);
+ showToast(nw>old?`Rank up! You are now Rank ${String.fromCharCode(65+nw)} 🔥`:`Week ${state.weeks+1} started. Let's go.`);
+}
+function show(){
+ document.getElementById('home').hidden=sel!==null;
+ document.getElementById('screen').hidden=sel===null;
+ if(sel!==null)renderScreen();else render();
+ window.scrollTo(0,0);
+}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)}
+let resetArmed=0;
+document.getElementById('reset').addEventListener('click',function(){
+ if(!resetArmed){resetArmed=1;this.textContent='Tap again to confirm';setTimeout(()=>{resetArmed=0;this.textContent='Reset progress'},4000);return}
+ resetArmed=0;this.textContent='Reset progress';
+ state={done:[],streak:0,weeks:0,attempts:{},replayActive:{}};sel=null;show();save();showToast('Progress reset. Fresh start.');
+});
+
+/* ---------- Workout tracking ---------- */
+/* Exercise photos: free-exercise-db (public domain, Unlicense) */
+const IMG={"fdp":["assets/ex02.webp","assets/ex03.webp"],"idp":["assets/ex04.webp","assets/ex05.webp"],"bbp":["assets/ex06.webp","assets/ex07.webp"],"dfl":["assets/ex08.webp","assets/ex09.webp"],"cpm":["assets/ex10.webp","assets/ex11.webp"],"pec":["assets/ex12.webp","assets/ex13.webp"]};
+const WEIGHTS=[5,7.5,10,12.5,15,20,25,30,35,40];
+const EX={
+ 0:[
+  {id:'ub_idp',name:'Incline Dumbbell Press',type:'w',alt:'Incline barbell press or incline chest press machine'},
+  {id:'ub_csr',name:'Chest-Supported Row',type:'w',alt:'Seated cable row or dumbbell chest-supported row'},
+  {id:'ub_lp',name:'Lat Pulldown',type:'m',alt:'Assisted pull-up or resistance-band lat pulldown'},
+  {id:'ub_mcp',name:'Machine Chest Press',type:'m',alt:'Dumbbell flat bench press or barbell bench press'},
+  {id:'ub_dl',name:'Dumbbell Lateral Raise',type:'w',alt:'Cable lateral raise or machine lateral raise'},
+  {id:'ub_ez',name:'EZ-Bar Curl',type:'w',alt:'Dumbbell curl or cable biceps curl'},
+  {id:'ub_trp',name:'Triceps Rope Pushdown',type:'m',alt:'Straight-bar pushdown or resistance-band pushdown'}
+ ],
+ 1:[
+  {id:'lb_bs',name:'Barbell Squat',type:'w',alt:'Goblet squat or hack squat'},
+  {id:'lb_rdl',name:'Romanian Deadlift',type:'w',alt:'Dumbbell Romanian deadlift or cable pull-through'},
+  {id:'lb_lp',name:'Leg Press',type:'m',alt:'Goblet squat or barbell front squat'},
+  {id:'lb_sc',name:'Seated Leg Curl',type:'m',alt:'Lying leg curl or stability-ball leg curl'},
+  {id:'lb_le',name:'Leg Extension',type:'m',alt:'Spanish squat or controlled bodyweight squat'},
+  {id:'lb_calf',name:'Standing Calf Raise',type:'m',alt:'Single-leg bodyweight calf raise or leg-press calf raise'}
+ ],
+ 2:[
+  {id:'mip',name:'Machine Incline Press',type:'m',alt:'Incline dumbbell press or incline barbell press'},
+  {id:'bfm',name:'Butterfly Machine',type:'m',alt:'Cable chest fly or dumbbell fly'},
+  {id:'dpr',name:'Double Press',type:'w',alt:'Dumbbell bench press or machine chest press'},
+  {id:'dfy',name:'Double Fly',type:'w',alt:'Cable chest fly or pec-deck fly'}
+ ],
+ 3:[
+  {id:'pu_bb',name:'Barbell Bench Press',type:'w',alt:'Dumbbell bench press or machine chest press'},
+  {id:'pu_idp',name:'Incline Dumbbell Press',type:'w',alt:'Incline barbell press or incline chest press machine'},
+  {id:'pu_ccf',name:'Cable Chest Fly',type:'m',alt:'Butterfly machine or dumbbell fly'},
+  {id:'pu_ssp',name:'Seated Shoulder Press',type:'m',alt:'Dumbbell shoulder press or barbell overhead press'},
+  {id:'pu_clr',name:'Cable Lateral Raise',type:'m',alt:'Dumbbell lateral raise or lateral raise machine'},
+  {id:'pu_rtp',name:'Rope Triceps Pushdown',type:'m',alt:'Straight-bar pushdown or resistance-band pushdown'},
+  {id:'pu_ote',name:'Overhead Triceps Extension',type:'w',alt:'Dumbbell overhead extension or cable overhead extension'}
+ ],
+ 4:[
+  {id:'pl_lp',name:'Lat Pulldown',type:'m',alt:'Assisted pull-up or resistance-band lat pulldown'},
+  {id:'pl_scr',name:'Seated Cable Row',type:'m',alt:'Chest-supported row or resistance-band row'},
+  {id:'pl_owr',name:'One-Arm Dumbbell Row',type:'w',alt:'Single-arm cable row or chest-supported dumbbell row'},
+  {id:'pl_sap',name:'Straight-Arm Pulldown',type:'m',alt:'Dumbbell pullover or resistance-band straight-arm pulldown'},
+  {id:'pl_rpd',name:'Reverse Pec Deck',type:'m',alt:'Cable rear-delt fly or bent-over dumbbell reverse fly'},
+  {id:'pl_idc',name:'Incline Dumbbell Curl',type:'w',alt:'Seated dumbbell curl or cable curl'},
+  {id:'pl_hc',name:'Hammer Curl',type:'w',alt:'Rope hammer curl or cross-body dumbbell hammer curl'}
+ ],
+ 5:[
+  {id:'ll_hs',name:'Hack Squat',type:'m',alt:'Barbell squat or goblet squat'},
+  {id:'ll_bss',name:'Bulgarian Split Squat',type:'w',alt:'Reverse lunge or split squat'},
+  {id:'ll_ht',name:'Hip Thrust',type:'w',alt:'Glute bridge or dumbbell hip thrust'},
+  {id:'ll_lc',name:'Lying Leg Curl',type:'m',alt:'Seated leg curl or stability-ball leg curl'},
+  {id:'ll_le',name:'Leg Extension',type:'m',alt:'Spanish squat or controlled bodyweight squat'},
+  {id:'ll_sc',name:'Seated Calf Raise',type:'m',alt:'Bent-knee dumbbell calf raise or standing calf raise'}
+ ]
+};
+let log=JSON.parse(localStorage.getItem('cultLog')||'{}');
+let exFin=JSON.parse(localStorage.getItem('cultExDone')||'{}');
+state.attempts=state.attempts||{};state.replayActive=state.replayActive||{};
+const attemptKey=(day=sel)=>`${state.weeks||0}-${day}-${today()}`;
+const sessionKey=(day=sel)=>`${attemptKey(day)}-${state.attempts[attemptKey(day)]||0}`;
+const currentSession=(id)=>((log[id]||[]).find(x=>x.sid===sessionKey()) || null);
+const finList=()=>exFin[sessionKey()]||[];
+function saveFin(){localStorage.setItem('cultExDone',JSON.stringify(exFin))}
+function flow(list){
+ const fin=finList();
+ let current=list.find(x=>x.id===selectedExerciseId[sel]&&!fin.includes(x.id));
+ if(!current)current=list.find(x=>!fin.includes(x.id));
+ if(current)selectedExerciseId[sel]=current.id;
+ if(!current)return `<div class="all-done"><h3>All exercises done</h3><p>Great work. Complete the day to log it.</p></div>`;
+ const idx=list.findIndex(x=>x.id===current.id);
+ const picker=`<div class="exercise-picker" aria-label="Choose an exercise">${list.map((ex,i)=>{
+  const done=fin.includes(ex.id),active=ex.id===current.id;
+  return `<button type="button" class="exercise-pick ${active?'active':''} ${done?'done':''}" data-act="${done?'reopen':'pick-ex'}" data-v="${ex.id}" ${done?'aria-label="Edit completed '+ex.name+'"':''}><strong>${i+1}. ${ex.name}</strong><small>${done?'✓ DONE':active?'SELECTED':'TAP TO OPEN'}</small></button>`;
+ }).join('')}</div>`;
+ const td=currentSession(current.id),has=!!(td&&td.sets.length);
+ return picker+`<div class="step-lbl">EXERCISE ${idx+1} OF ${list.length}</div>`+exCard(current)+(has?`<button class="skip" data-act="fin" data-v="${current.id}">Finish early → next exercise</button>`:'');
+}
+const draft={};
+const altChoice={};
+const selectedExerciseId={};
+function exerciseName(ex){return altChoice[ex.id]||ex.name;}
+function exerciseOptions(ex){return [ex.name,...ex.alt.split(/\s+or\s+/i)].filter(Boolean);}
+const today=()=>new Date().toLocaleDateString('en-CA');
+function saveLog(){localStorage.setItem('cultLog',JSON.stringify(log))}
+function allSets(id,skipToday){return (log[id]||[]).filter(s=>!(skipToday&&(s.sid===sessionKey()||(!s.sid&&s.d===today())))).flatMap(s=>s.sets)}
+function better(t,a,b){if(!b)return true;return t==='w'?(a.w>b.w||(a.w===b.w&&a.r>b.r)):a.r>b.r}
+function bestOf(t,sets){return sets.reduce((m,x)=>better(t,x,m)?x:m,null)}
+function fmt(t,x){return !x?'—':t==='w'?`${x.w} kg × ${x.r}`:`${x.r} reps`}
+const TARGET=[15,12,10],TLABEL=['Light weight','Heavier','Best weight'];
+function todaySets(ex){const t=currentSession(ex.id);return t?t.sets:[]}
+function suggest(ex,n){
+ n=Math.min(2,n);const r=TARGET[n];
+ if(ex.type!=='w')return {w:10,r};
+ const up=w=>WEIGHTS.find(x=>x>w)||WEIGHTS[WEIGHTS.length-1];
+ const ts=todaySets(ex),hist=allSets(ex.id,true).filter(x=>x.w),bestW=Math.max(0,...allSets(ex.id).map(x=>x.w||0));
+ let w;
+ if(n===0){const prev=(log[ex.id]||[]).filter(x=>x.sid!==sessionKey() && (x.sid || x.d!==today())).slice(-1)[0];w=prev&&prev.sets[0]&&prev.sets[0].w?prev.sets[0].w:10}
+ else if(n===1){w=up((ts[0]||{}).w||10)}
+ else{const s2=(ts[1]||{}).w||10;w=bestW>s2?bestW:up(s2)}
+ return {w,r}}
+function getDraft(ex){
+ if(!draft[ex.id])draft[ex.id]=suggest(ex,todaySets(ex).length);
+ return draft[ex.id]}
+function renderScreen(){
+ const sc=document.getElementById('screen'),d=plan[sel],list=EX[sel],done=state.done.includes(sel),active=sel===nextDay();
+ let h=`<header class="top"><button class="secondary" data-act="back">← Back</button><div class="live">DAY 0${sel+1} OF 06</div></header>
+ <div class="eyebrow">${d.sub}</div><h1 class="scr-title">${d.name}</h1>`;
+ const focus=MUSCLE_FOCUS[sel];
+ const mapList=EX[sel]||[];const mapEx=mapList.find(x=>x.id===selectedExerciseId[sel])||mapList.find(x=>!finList().includes(x.id))||mapList[0];
+ h+=`<section class="muscle-panel">${muscleMapSvg(sel,mapEx)}<div class="muscle-copy"><div class="eyebrow">EXERCISE MUSCLE MAP</div><h2>${mapEx?exerciseName(mapEx):focus.title}</h2><p>${mapEx?`Primary muscles: ${exerciseHits(mapEx).map(x=>MUSCLE_LABELS[x]).join(', ')}. Green areas show the main muscles involved in this movement.`:focus.desc}</p><div class="muscle-tags">${(mapEx?exerciseHits(mapEx).map(x=>MUSCLE_LABELS[x]):focus.tags).map(tag=>`<span>${tag}</span>`).join('')}</div></div></section>`;
+ if(!list){
+  h+=`<p class="scr-sub">Exercise tracking for ${d.name} is coming next.</p><div class="soon">Send the exercise list for this day and it will be added here.</div>`;
+ }else{
+  let sets=0,reps=0,vol=0,exDone=0;
+  list.forEach(ex=>{const s=currentSession(ex.id);if(s&&s.sets.length){exDone++;s.sets.forEach(x=>{sets++;reps+=x.r;vol+=(x.w||0)*x.r})}});
+  h+=`<p class="scr-sub">Today's total workout</p>
+  <section class="stats scr-sum">
+   <div class="stat"><div class="stat-label">Exercises done</div><div class="stat-value">${exDone} <span>/ ${list.length}</span></div></div>
+   <div class="stat"><div class="stat-label">Total sets</div><div class="stat-value">${sets}</div></div>
+   <div class="stat"><div class="stat-label">Total reps</div><div class="stat-value">${reps}</div></div>
+   <div class="stat"><div class="stat-label">Total weight lifted</div><div class="stat-value">${Math.round(vol*10)/10} <span>kg</span></div></div>
+  </section>
+  <div class="wk-grid wk-one">`+flow(list)+'</div>';
+ }
+ h+=`<div class="actionbar">${done?(state.replayActive[attemptKey(sel)]?'<button class="primary big" data-act="complete">Finish replay</button>':'<button class="primary big" data-act="replay">↻ Play again</button>'):active?'<button class="primary big" data-act="complete">Complete day 0'+(sel+1)+'</button>':''}</div>`;
+ sc.innerHTML=h;
+}
+function exCard(ex){
+ const t=ex.type,dr=getDraft(ex),sessions=log[ex.id]||[],
+  best=bestOf(t,allSets(ex.id)),prev=sessions.filter(s=>s.sid!==sessionKey() && (s.sid || s.d!==today())).slice(-1)[0],
+  prevTop=prev?bestOf(t,prev.sets):null,td=currentSession(ex.id),
+  n=Math.min(2,td?td.sets.length:0),isLast=EX[sel][EX[sel].length-1].id===ex.id,
+  tops=sessions.slice(-6).map(s=>({d:s.d,x:bestOf(t,s.sets)})),
+  val=x=>t==='w'?x.w:x.r,mx=Math.max(1,...tops.map(o=>val(o.x)));
+ return `<div class="ex prem" data-ex="${ex.id}">
+  <div class="ex-head"><h3>${exerciseName(ex)}</h3><span class="ex-type">${t==='w'?'WEIGHT + REPS':'MACHINE • REPS'}</span></div>
+  ${IMG[ex.id]?`<div class="photos"><div class="ph"><img src="${IMG[ex.id][0]}" alt="${ex.name} start position" loading="lazy"><span>START</span></div><div class="ph"><img src="${IMG[ex.id][1]}" alt="${ex.name} finish position" loading="lazy"><span>FINISH</span></div></div>`:''}
+  <div class="setbar"><div class="setno">SET <b>${n+1}</b> / 3</div><div class="dots">${[0,1,2].map(k=>`<i class="${k<n?'ok':k===n?'cur':''}"></i>`).join('')}</div></div>
+  <div class="target"><b>${TARGET[n]}</b> reps <small>${TLABEL[n]}</small></div>
+  ${t==='w'?`<div class="lbl">WEIGHT</div><div class="wgrid">${WEIGHTS.map(w=>`<button class="wchip ${dr.w===w?'on':''}" data-act="w" data-v="${w}">${w}<small>KG</small></button>`).join('')}</div>`:''}
+  <div class="lbl">REPS</div>
+  <div class="repsbox"><button data-act="r-" aria-label="fewer reps">−</button><div><input type="number" inputmode="numeric" min="1" max="100" value="${dr.r}" data-act="rin"><small>REPS</small></div><button data-act="r+" aria-label="more reps">+</button></div>
+  <button class="primary go" data-act="add">${n<2?'Next set →':(isLast?'Finish workout ✓':'Next exercise →')}</button>
+  <div class="links">${n>0?'<button data-act="undo">← Previous set</button>':''}</div>
+  ${best?`<div class="meta"><span>BEST <b>${fmt(t,best)}</b></span>${prevTop?`<span>LAST <b>${fmt(t,prevTop)}</b></span>`:''}</div>`:''}
+  ${tops.length?`<div class="hist">${tops.map(o=>`<div class="bar ${best&&val(o.x)===val(best)?'best':''}"><small>${val(o.x)}</small><i style="height:${Math.round(val(o.x)/mx*48)+4}px"></i><small>${o.d.slice(5)}</small></div>`).join('')}</div>`:''}
+  <div class="altline"><span>CHOOSE EXERCISE</span><select class="alt-select" data-act="alt" aria-label="Choose exercise alternative">${exerciseOptions(ex).map(name=>`<option value="${name}" ${exerciseName(ex)===name?'selected':''}>${name}</option>`).join('')}</select></div>
+  <div class="explainline"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(exerciseName(ex)+' exercise tutorial proper form')}" target="_blank" rel="noopener noreferrer">EXPLAIN ↗</a><small>Watch exercise explanation on YouTube</small></div>
+ </div>`;
+}
+document.getElementById('screen').addEventListener('change',e=>{
+ const b=e.target.closest('select[data-act="alt"]');if(!b||sel===null)return;
+ const card=b.closest('[data-ex]'),ex=card&&EX[sel].find(x=>x.id===card.dataset.ex);if(!ex)return;
+ altChoice[ex.id]=b.value===ex.name?'':b.value;
+ const title=card.querySelector('.ex-head h3'),link=card.querySelector('.explainline a');
+ if(title)title.textContent=exerciseName(ex);
+ if(link)link.href='https://www.youtube.com/results?search_query='+encodeURIComponent(exerciseName(ex)+' exercise tutorial proper form');
+ const y=window.scrollY;renderScreen();window.scrollTo(0,y);
+});
+document.getElementById('screen').addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ if(b.tagName==='INPUT')return;
+ const a=b.dataset.act;
+ if(a==='alt'||b.tagName==='SELECT')return;
+ if(a==='pick-ex'){selectedExerciseId[sel]=b.dataset.v;const y=window.scrollY;renderScreen();window.scrollTo(0,y);return}
+ if(a==='back'){sel=null;show();return}
+ if(a==='complete'){if(!state.done.includes(sel)&&finList().length<EX[sel].length&&!confirm('Some exercises are not finished yet. Complete this day anyway?'))return;if(completeDay(sel)){state.replayActive[attemptKey(sel)]=false;sel=null;show()}return}
+ if(a==='replay'){const k=attemptKey(sel);state.attempts[k]=(state.attempts[k]||0)+1;state.replayActive[k]=true;save();showToast('Fresh workout started. Your previous stats are kept.');return}
+ if(a==='fin'){const f=exFin[sessionKey()]=exFin[sessionKey()]||[];if(!f.includes(b.dataset.v))f.push(b.dataset.v);saveFin();renderScreen();window.scrollTo(0,0);return}
+ if(a==='reopen'){const rx=EX[sel].find(x=>x.id===b.dataset.v),rs=currentSession(rx.id);if(rs&&rs.sets.length>=3){rs.sets.pop();saveLog()}exFin[sessionKey()]=finList().filter(x=>x!==b.dataset.v);selectedExerciseId[sel]=rx.id;draft[rx.id]=suggest(rx,todaySets(rx).length);saveFin();renderScreen();return}
+ const card=b.closest('[data-ex]'),ex=EX[sel].find(x=>x.id===card.dataset.ex),dr=getDraft(ex);
+ const inp=card.querySelector('[data-act=rin]');
+ if(inp)dr.r=Math.min(100,Math.max(1,parseInt(inp.value)||1));
+ if(a==='w'){dr.w=Number(b.dataset.v)}
+ else if(a==='r-'){dr.r=Math.max(1,dr.r-1)}
+ else if(a==='r+'){dr.r=Math.min(100,dr.r+1)}
+ else if(a==='add'){
+  const had=allSets(ex.id).length>0,prevBest=bestOf(ex.type,allSets(ex.id));
+  const set=ex.type==='w'?{w:dr.w,r:dr.r}:{r:dr.r};
+  const list=log[ex.id]=log[ex.id]||[];
+  let s=list.find(x=>x.sid===sessionKey());if(!s){s={d:today(),sid:sessionKey(),sets:[]};list.push(s)}
+  s.sets.push(set);saveLog();
+  const n=s.sets.length,pr=had&&better(ex.type,set,prevBest);
+  if(n>=3){
+   const f=exFin[sessionKey()]=exFin[sessionKey()]||[];if(!f.includes(ex.id))f.push(ex.id);saveFin();
+   const nx=EX[sel].find(x=>!f.includes(x.id));
+   if(nx)selectedExerciseId[sel]=nx.id;
+   showToast((pr?'New personal best! 🔥 ':'')+(nx?'3 sets done. Next: '+nx.name:'All exercises done! 🎉'));
+   renderScreen();window.scrollTo(0,0);return;
+  }
+  draft[ex.id]=suggest(ex,n);
+  if(pr)showToast('New personal best! 🔥');
+ }
+ else if(a==='undo'){
+  const s=currentSession(ex.id);
+  if(s&&s.sets.length){s.sets.pop();if(!s.sets.length)log[ex.id]=log[ex.id].filter(x=>x!==s);saveLog();draft[ex.id]=suggest(ex,todaySets(ex).length)}
+ }
+ else if(a==='del'){
+  const s=currentSession(ex.id);
+  if(s){s.sets.splice(Number(b.dataset.v),1);if(!s.sets.length)log[ex.id]=log[ex.id].filter(x=>x!==s);saveLog();draft[ex.id]=suggest(ex,todaySets(ex).length)}
+ }
+ const y=window.scrollY;renderScreen();window.scrollTo(0,y);
+});
+render();
+</script>
+
+<script>
+(function(){
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ document.addEventListener('click',function(e){
+  if(!e.target.closest('button,.chip'))return;
+  try{if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics)Capacitor.Plugins.Haptics.impact({style:'LIGHT'});else if(navigator.vibrate)navigator.vibrate(8)}catch(_){}
+ },true);
+ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+})();
+</script>
+</body>
+</html>
